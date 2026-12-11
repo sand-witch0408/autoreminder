@@ -1,18 +1,15 @@
-# 放到仓库的 .github/workflows/monitor.yml
-name: discord-monitor
+name: discord-member-monitor
 
 on:
   schedule:
-    # 每 5 分钟一次（GitHub 允许的最短间隔）。
-    # 刻意从第 2 分钟开始，避开整点附近最拥堵的时段。
     - cron: "2-59/5 * * * *"
-  workflow_dispatch: # 允许在 Actions 页面手动运行，用来测试
+  workflow_dispatch:
 
 permissions:
-  contents: write # 需要把 state.txt 提交回仓库
+  contents: write
 
 concurrency:
-  group: discord-monitor
+  group: discord-member-monitor
   cancel-in-progress: false
 
 jobs:
@@ -22,20 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check invite
+      - name: Check member count
         env:
           INVITE_CODE: elysianhorizon
-          SMTP_HOST: smtp.qq.com # 按你的邮箱改
+          SMTP_HOST: smtp.qq.com
           SMTP_PORT: "465"
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
-          OPEN_BROWSER: "0"
-        run: python3 discord_monitor.py --once
+        run: python3 member_monitor.py --once
 
       - name: Save state
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add state.txt 2>/dev/null || true
-          git diff --cached --quiet || (git commit -m "update state" && git push)
+          git add member_count.txt 2>/dev/null || true
+          git diff --cached --quiet || (git commit -m "update member count" && git push)
